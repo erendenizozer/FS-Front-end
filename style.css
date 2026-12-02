@@ -1,0 +1,45 @@
+[v-cloak] {
+  display: none;
+}
+
+body {
+  background: #f4f6fb;
+  color: #1f2937;
+}
+
+.app-header {
+  background: linear-gradient(120deg, #3b5bdb, #1098ad);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.toolbar {
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.lesson-card {
+  border: none;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lesson-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.lesson-card .card-img-top {
+  height: 150px;
+  object-fit: cover;
+}
+
+.lesson-card .btn:disabled {
+  cursor: not-allowed;
+}
+
+.cart-icon {
+  width: 2.5rem;
+  text-align: center;
+}
