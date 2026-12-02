@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>After School Club</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" v-cloak>
+
+    <header class="app-header">
+      <div class="container d-flex justify-content-between align-items-center py-3">
+        <h1 class="h3 m-0"><i class="fa-solid fa-graduation-cap"></i> {{ sitename }}</h1>
+
+        <button class="btn btn-light" v-on:click="toggleCart" v-bind:disabled="cart.length === 0 && showCart === false">
+          <span v-if="showCart">
+            <i class="fa-solid fa-list"></i> Back to lessons
+          </span>
+          <span v-else>
+            <i class="fa-solid fa-cart-shopping"></i> Cart ({{ cart.length }})
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container py-4">
+
+      <div class="alert alert-danger" v-if="errorMessage">{{ errorMessage }}</div>
+
+      <div v-if="showCart === false">
+
+        <!-- search, teacher, sort -->
+        <div class="card mb-4">
+          <div class="card-body row g-3">
+
+            <div class="col-md-4">
+              <label class="form-label">Search</label>
+              <input type="text" class="form-control" placeholder="Subject, location, price or spaces"
+                     v-model="searchText" v-on:input="searchLessons">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Teacher</label>
+              <select class="form-select" v-model="selectedTeacher">
+                <option v-bind:value="null">All teachers</option>
+                <option v-for="teacher in teachers" v-bind:value="teacher">
+                  {{ teacher.firstName }} {{ teacher.lastName }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Sort by</label>
+              <select class="form-select" v-model="sortAttribute">
+                <option value="topic">Subject</option>
+                <option value="location">Location</option>
+                <option value="price">Price</option>
+                <option value="space">Spaces</option>
+              </select>
+            </div>
+
+            <div class="col-md-2">
+              <label class="form-label">Order</label>
+              <select class="form-select" v-model="sortOrder">
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <p v-if="lessons.length === 0 && errorMessage === ''">Loading lessons... (the server can take a minute to wake up)</p>
+
+        <!-- the lesson cards, made with v-for -->
+        <div class="row g-4">
+          <div class="col-sm-6 col-lg-4" v-for="lesson in lessonsToShow">
+            <div class="card lesson-card h-100">
+
+              <img class="card-img-top" v-bind:src="imageUrl(lesson)" v-bind:alt="lesson.topic">
+
+              <div class="card-body d-flex flex-column">
+                <h2 class="h5">
+                  <i class="fa-solid text-primary" v-bind:class="lesson.icon"></i> {{ lesson.topic }}
+                </h2>
+                <p class="mb-1"><strong>Location:</strong> {{ lesson.location }}</p>
+                <p class="mb-1"><strong>Price:</strong> £{{ lesson.price }}</p>
+                <p class="mb-3"><strong>Spaces:</strong> {{ lesson.space }}</p>
+
+                <!-- always visible, disabled when there are no spaces left -->
+                <button class="btn btn-success mt-auto" v-on:click="addToCart(lesson)" v-bind:disabled="lesson.space === 0">
+                  <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CART PAGE ================= -->
+      <div v-else>
+        <div class="row g-4">
+
+          <!-- items in the cart -->
+          <div class="col-lg-7">
+            <h2 class="h4">Your cart</h2>
+
+            <div class="alert alert-success" v-if="orderMessage">{{ orderMessage }}</div>
+
+            <p v-if="cart.length === 0">Your cart is empty.</p>
+
+            <ul class="list-group mb-3">
+              <li class="list-group-item d-flex align-items-center gap-3" v-for="(lesson, index) in cart">
+                <i class="fa-solid fa-2x text-primary" v-bind:class="lesson.icon"></i>
+                <div class="flex-grow-1">
+                  <strong>{{ lesson.topic }}</strong><br>
+                  {{ lesson.location }} - £{{ lesson.price }}
+                </div>
+                <button class="btn btn-outline-danger btn-sm" v-on:click="removeFromCart(index)">
+                  <i class="fa-solid fa-trash"></i> Remove
+                </button>
+              </li>
+            </ul>
+
+            <p v-if="cart.length > 0"><strong>Total: £{{ cartTotal }}</strong></p>
+          </div>
+
+          <!-- checkout form -->
+          <div class="col-lg-5">
+            <div class="card">
+              <div class="card-body">
+                <h2 class="h4">Checkout</h2>
+
+                <div class="mb-3">
+                  <label class="form-label">Name</label>
+                  <input type="text" class="form-control" v-model="name" placeholder="e.g. Jane Smith">
+                  <small class="text-danger" v-if="name !== '' && nameIsValid === false">Letters only, please.</small>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Phone</label>
+                  <input type="text" class="form-control" v-model="phone" placeholder="e.g. 07123456789">
+                  <small class="text-danger" v-if="phone !== '' && phoneIsValid === false">Numbers only, please.</small>
+                </div>
+
+                <!-- always visible, only enabled when name and phone are valid -->
+                <button class="btn btn-primary w-100" v-on:click="checkout" v-bind:disabled="canCheckout === false">
+                  <i class="fa-solid fa-check"></i> Checkout
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
