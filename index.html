@@ -35,7 +35,6 @@
 
       <div v-if="showCart === false">
 
-        <!-- search, teacher, sort -->
         <div class="card mb-4">
           <div class="card-body row g-3">
 
@@ -78,7 +77,8 @@
 
         <p v-if="lessons.length === 0 && errorMessage === ''">Loading lessons... (the server can take a minute to wake up)</p>
 
-        <!-- the lesson cards, made with v-for -->
+        <p v-if="lessons.length > 0 && lessonsToShow.length === 0">No lessons found.</p>
+
         <div class="row g-4">
           <div class="col-sm-6 col-lg-4" v-for="lesson in lessonsToShow">
             <div class="card lesson-card h-100">
@@ -93,7 +93,6 @@
                 <p class="mb-1"><strong>Price:</strong> £{{ lesson.price }}</p>
                 <p class="mb-3"><strong>Spaces:</strong> {{ lesson.space }}</p>
 
-                <!-- always visible, disabled when there are no spaces left -->
                 <button class="btn btn-success mt-auto" v-on:click="addToCart(lesson)" v-bind:disabled="lesson.space === 0">
                   <i class="fa-solid fa-cart-plus"></i> Add to Cart
                 </button>
@@ -104,11 +103,10 @@
         </div>
       </div>
 
-      <!-- ================= CART PAGE ================= -->
+
       <div v-else>
         <div class="row g-4">
 
-          <!-- items in the cart -->
           <div class="col-lg-7">
             <h2 class="h4">Your cart</h2>
 
@@ -132,7 +130,6 @@
             <p v-if="cart.length > 0"><strong>Total: £{{ cartTotal }}</strong></p>
           </div>
 
-          <!-- checkout form -->
           <div class="col-lg-5">
             <div class="card">
               <div class="card-body">
@@ -150,7 +147,6 @@
                   <small class="text-danger" v-if="phone !== '' && phoneIsValid === false">Numbers only, please.</small>
                 </div>
 
-                <!-- always visible, only enabled when name and phone are valid -->
                 <button class="btn btn-primary w-100" v-on:click="checkout" v-bind:disabled="canCheckout === false">
                   <i class="fa-solid fa-check"></i> Checkout
                 </button>
