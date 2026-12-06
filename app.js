@@ -131,6 +131,11 @@ var app = Vue.createApp({
         });
     },
 
+    clearSearch: function () {
+      this.searchText = "";
+      this.searchResults = null;
+    },
+
     searchLessons: function () {
       var self = this;
 

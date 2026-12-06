@@ -40,8 +40,13 @@
 
             <div class="col-md-4">
               <label class="form-label">Search</label>
-              <input type="text" class="form-control" placeholder="Subject, location, price or spaces"
-                     v-model="searchText" v-on:input="searchLessons">
+              <div class="input-group">
+                <input type="text" class="form-control" placeholder="Subject, location, price or spaces"
+                       v-model="searchText" v-on:input="searchLessons">
+                <button class="btn btn-outline-secondary" v-on:click="clearSearch" v-bind:disabled="searchText === ''">
+                  Clear
+                </button>
+              </div>
             </div>
 
             <div class="col-md-3">
