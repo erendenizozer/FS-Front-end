@@ -96,7 +96,10 @@
                 </h2>
                 <p class="mb-1"><strong>Location:</strong> {{ lesson.location }}</p>
                 <p class="mb-1"><strong>Price:</strong> £{{ lesson.price }}</p>
-                <p class="mb-3"><strong>Spaces:</strong> {{ lesson.space }}</p>
+                <p class="mb-3"><strong>Spaces:</strong>
+                  <span v-if="lesson.space > 0">{{ lesson.space }}</span>
+                  <span v-else class="text-danger fw-bold">Full</span>
+                </p>
 
                 <button class="btn btn-success mt-auto" v-on:click="addToCart(lesson)" v-bind:disabled="lesson.space === 0">
                   <i class="fa-solid fa-cart-plus"></i> Add to Cart
