@@ -121,6 +121,7 @@
             <div class="alert alert-success" v-if="orderMessage">{{ orderMessage }}</div>
 
             <p v-if="cart.length === 0">Your cart is empty.</p>
+            <p v-else>You have {{ cart.length }} item(s) in your cart.</p>
 
             <ul class="list-group mb-3">
               <li class="list-group-item d-flex align-items-center gap-3" v-for="(lesson, index) in cart">
